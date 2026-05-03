@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"/>
+<meta name="theme-color" content="#1A0F00"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="ديوان"/>
+<title>ديوان — إدارة الأعمال</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Scheherazade+New:wght@400;500;600;700&family=Lateef:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+
+<style>
+:root{
+  --ink:       #1C0F00;
+  --ink2:      #2E1A00;
+  --parchment: #F5EDD6;
+  --parch2:    #EDE0C0;
+  --parch3:    #E0D0A8;
+  --gold:      #C8922A;
+  --gold2:     #A67520;
+  --gold3:     #E8B84B;
+  --gold-glow: rgba(200,146,42,0.18);
+  --crimson:   #8B1A1A;
+  --teal:      #1A5C5C;
+  --teal2:     #0D3D3D;
+  --border:    rgba(200,146,42,0.35);
+  --border2:   rgba(200,146,42,0.6);
+  --shadow:    rgba(28,15,0,0.25);
+  --text:      #1C0F00;
+  --textMid:   #5C3D10;
+  --textMuted: #8B6830;
+  --radius:    12px;
+  --sb: env(safe-area-inset-bottom,0px);
+}
+
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:var(--ink)}
+
+body{
+  font-family:'Scheherazade New',serif;
+  color:var(--text);
+  background:var(--ink);
+}
+
+/* ══ Geometric Pattern Background ══════════════════════ */
+.geo-bg{
+  position:fixed;inset:0;z-index:0;
+  background-color:var(--parchment);
+  background-image:
+    repeating-linear-gradient(60deg,transparent,transparent 30px,rgba(200,146,42,.06) 30px,rgba(200,146,42,.06) 31px),
+    repeating-linear-gradient(-60deg,transparent,transparent 30px,rgba(200,146,42,.06) 30px,rgba(200,146,42,.06) 31px),
+    repeating-linear-gradient(0deg,transparent,transparent 30px,rgba(200,146,42,.04) 30px,rgba(200,146,42,.04) 31px);
+}
+.geo-bg::after{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse at 50% 0%,rgba(200,146,42,.12),transparent 70%);
+}
+
+/* ══ App Shell ══════════════════════════════════════════ */
+#app{position:relative;z-index:1;display:flex;flex-direction:column;height:100vh;height:100dvh}
+
+/* ══ PIN LOCK SCREEN ════════════════════════════════════ */
+#pin-screen{
+  position:fixed;inset:0;z-index:900;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  background:var(--ink2);
+  background-image:
+    repeating-linear-gradient(45deg,transparent,transparent 20px,rgba(200,146,42,.04) 20px,rgba(200,146,42,.04) 21px),
+    repeating-linear-gradient(-45deg,transparent,transparent 20px,rgba(200,146,42,.04) 20px,rgba(200,146,42,.04) 21px);
+  padding:30px 20px calc(30px + var(--sb));
+  animation:fadeIn .4s ease;
+}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+.pin-ornament{
+  font-size:48px;margin-bottom:6px;
+  filter:drop-shadow(0 0 12px rgba(200,146,42,.5));
+}
+.pin-title{
+  font-family:'Amiri',serif;font-size:32px;font-weight:700;
+  color:var(--gold3);text-align:center;
+  text-shadow:0 0 20px rgba(200,146,42,.4);
+  margin-bottom:4px;
+}
+.pin-subtitle{
+  font-family:'Scheherazade New',serif;
+  color:var(--textMuted);font-size:16px;
+  text-align:center;margin-bottom:32px;
+}
+
+/* الحواجز الزخرفية */
+.pin-divider{
+  display:flex;align-items:center;gap:10px;
+  width:280px;margin-bottom:28px;
+}
+.pin-divider-line{flex:1;height:1px;background:var(--border2)}
+.pin-divider-diamond{
+  width:8px;height:8px;background:var(--gold);
+  transform:rotate(45deg);flex-shrink:0;
+}
+
+/* مؤشر النقاط */
+.pin-dots{display:flex;gap:14px;margin-bottom:32px;direction:ltr}
+.pin-dot{
+  width:14px;height:14px;border-radius:50%;
+  border:2px solid var(--gold2);
+  transition:all .2s;background:transparent;
+}
+.pin-dot.filled{background:var(--gold3);border-color:var(--gold3);box-shadow:0 0 8px rgba(232,184,75,.6)}
+.pin-dot.error{background:var(--crimson);border-color:var(--crimson);animation:shake .4s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+/* لوحة الأرقام */
+.pin-grid{
+  display:grid;grid-template-columns:repeat(3,80px);
+  grid-template-rows:repeat(4,70px);gap:10px;
+  direction:ltr;
+}
+.pin-key{
+  background:rgba(200,146,42,.08);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  cursor:pointer;transition:all .15s;
+  color:var(--parchment);
+  font-family:'Lateef',serif;
+}
+.pin-key:active{background:rgba(200,146,42,.25);transform:scale(.94)}
+.pin-key .k-num{font-size:26px;font-weight:700;line-height:1}
+.pin-key .k-letters{font-size:9px;color:var(--textMuted);letter-spacing:1px;margin-top:2px;font-family:'Scheherazade New',serif}
+.pin-key.pin-del{color:var(--gold2)}
+.pin-key.pin-ok{background:var(--gold);border-color:var(--gold2);color:var(--ink);font-size:20px}
+.pin-key.pin-ok:active{background:var(--gold2)}
+.pin-key.pin-empty{cursor:default;background:transparent;border-color:transparent}
+
+.pin-msg{
+  margin-top:20px;font-size:13px;color:var(--textMuted);
+  text-align:center;font-family:'Scheherazade New',serif;
+}
+.pin-msg a{color:var(--gold2);cursor:pointer;text-decoration:underline}
+
+/* ══ Header Bar ═════════════════════════════════════════ */
+#topbar{
+  background:var(--ink);
+  border-bottom:2px solid var(--border2);
+  padding:14px 20px 10px;
+  padding-top:calc(14px + env(safe-area-inset-top,0px));
+  display:flex;flex-direction:row-reverse;align-items:center;justify-content:space-between;
+  position:relative;
+}
+#topbar::after{
+  content:'';position:absolute;bottom:-1px;left:10%;right:10%;
+  height:1px;background:linear-gradient(90deg,transparent,var(--gold3),transparent);
+}
+.top-title{
+  font-family:'Amiri',serif;font-size:26px;font-weight:700;
+  color:var(--gold3);letter-spacing:0;
+  text-shadow:0 0 15px rgba(200,146,42,.35);
+}
+.top-lock{
+  background:none;border:1px solid var(--border);border-radius:8px;
+  padding:6px 10px;color:var(--gold2);cursor:pointer;font-size:16px;
+}
+
+/* ══ Screen & Nav ═══════════════════════════════════════ */
+#screen{
+  flex:1;overflow-y:auto;overflow-x:hidden;
+  -webkit-overflow-scrolling:touch;
+  background:var(--parchment);
+  background-image:
+    repeating-linear-gradient(60deg,transparent,transparent 30px,rgba(200,146,42,.05) 30px,rgba(200,146,42,.05) 31px),
+    repeating-linear-gradient(-60deg,transparent,transparent 30px,rgba(200,146,42,.05) 30px,rgba(200,146,42,.05) 31px);
+  padding-bottom:calc(72px + var(--sb));
+}
+#screen::-webkit-scrollbar{display:none}
+
+#nav{
+  display:flex;flex-direction:row-reverse;
+  background:var(--ink);border-top:2px solid var(--border2);
+  padding-bottom:var(--sb);
+  height:calc(64px + var(--sb));
+  position:fixed;bottom:0;left:0;right:0;z-index:100;
+}
+#nav::before{
+  content:'';position:absolute;top:-1px;left:10%;right:10%;
+  height:1px;background:linear-gradient(90deg,transparent,var(--gold3),transparent);
+}
+.nav-btn{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:3px;border:none;background:none;cursor:pointer;
+  color:var(--textMuted);font-family:'Scheherazade New',serif;font-size:11px;
+  transition:color .2s;position:relative;
+}
+.nav-btn.active{color:var(--gold3)}
+.nav-btn .nav-icon{font-size:20px}
+.nav-btn::after{
+  content:'';position:absolute;top:0;left:25%;right:25%;
+  height:2px;background:linear-gradient(90deg,transparent,var(--gold3),transparent);
+  transform:scaleX(0);transition:transform .25s;border-radius:0 0 4px 4px;
+}
+.nav-btn.active::after{transform:scaleX(1)}
+
+/* ══ Pages ══════════════════════════════════════════════ */
+.page{display:none;padding:18px 14px;animation:pageIn .3s ease}
+.page.active{display:block}
+@keyframes pageIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* ══ Islamic Ornament Divider ═══════════════════════════ */
+.ornament{
+  display:flex;align-items:center;gap:8px;margin:16px 0 14px;
+}
+.ornament-line{flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--border2))}
+.ornament-line.rev{background:linear-gradient(90deg,var(--border2),transparent)}
+.ornament-center{color:var(--gold);font-size:18px}
+
+/* ══ Page Header ════════════════════════════════════════ */
+.page-header{
+  background:var(--ink);
+  margin:-18px -14px 16px;
+  padding:16px 18px 14px;
+  border-bottom:2px solid var(--border);
+  position:relative;
+}
+.page-header::after{
+  content:'';position:absolute;bottom:-1px;left:15%;right:15%;
+  height:1px;background:linear-gradient(90deg,transparent,var(--gold3),transparent);
+}
+.page-title{
+  font-family:'Amiri',serif;font-size:22px;font-weight:700;
+  color:var(--gold3);text-align:right;
+}
+.page-sub{color:var(--textMuted);font-size:13px;text-align:right;margin-top:2px;font-family:'Scheherazade New',serif}
+
+/* ══ Stat Cards ═════════════════════════════════════════ */
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.stat-card{
+  background:var(--ink);border:1px solid var(--border);
+  border-radius:var(--radius);padding:14px;
+  position:relative;overflow:hidden;
+}
+.stat-card::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(200,146,42,.08),transparent);
+}
+/* زخرفة الزاوية */
+.stat-card::after{
+  content:'✦';position:absolute;top:6px;left:8px;
+  font-size:10px;color:var(--gold);opacity:.4;
+}
+.stat-icon{font-size:22px;margin-bottom:6px;display:block}
+.stat-val{
+  font-family:'Lateef',serif;font-size:19px;font-weight:700;
+  line-height:1.1;margin-bottom:3px;color:var(--parchment);
+}
+.stat-label{color:var(--textMuted);font-size:11px;font-family:'Scheherazade New',serif}
+.stat-sub{font-size:10px;color:var(--gold2);margin-top:2px}
+
+/* ══ Cards ══════════════════════════════════════════════ */
+.tx-card,.client-card{
+  background:var(--parch2);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:14px;margin-bottom:10px;
+  box-shadow:0 2px 8px var(--shadow);
+  position:relative;overflow:hidden;
+}
+.tx-card::before,.client-card::before{
+  content:'';position:absolute;top:0;right:0;
+  width:4px;height:100%;background:linear-gradient(180deg,var(--gold),var(--gold2));
+  border-radius:0 var(--radius) var(--radius) 0;
+}
+
+.tx-top{
+  display:flex;flex-direction:row-reverse;
+  justify-content:space-between;align-items:flex-start;margin-bottom:10px;
+}
+.tx-desc{
+  font-family:'Amiri',serif;font-weight:700;font-size:15px;
+  flex:1;text-align:right;color:var(--ink);line-height:1.4;
+}
+.tx-meta{
+  color:var(--textMuted);font-size:12px;margin-top:3px;
+  text-align:right;font-family:'Scheherazade New',serif;
+}
+
+.price-row{
+  display:flex;flex-direction:row-reverse;
+  background:var(--parch3);border-radius:8px;
+  border:1px solid var(--border);
+  padding:8px;margin-bottom:10px;
+}
+.price-col{flex:1;text-align:center;border-left:1px solid var(--border)}
+.price-col:last-child{border-left:none}
+.price-col-label{font-size:9px;color:var(--textMuted);margin-bottom:3px;font-family:'Scheherazade New',serif}
+.price-col-val{font-family:'Lateef',serif;font-size:14px;font-weight:700}
+
+.badge{
+  display:inline-flex;align-items:center;
+  border-radius:20px;padding:3px 10px;
+  font-size:11px;font-weight:700;
+  font-family:'Scheherazade New',serif;
+  border:1px solid;
+}
+
+.card-actions{display:flex;flex-direction:row-reverse;gap:8px}
+.btn-sm{
+  flex:1;padding:8px;border-radius:8px;
+  border:1px solid;font-size:12px;font-weight:700;
+  cursor:pointer;font-family:'Scheherazade New',serif;
+  transition:all .15s;background:transparent;
+}
+.btn-sm:active{opacity:.7;transform:scale(.97)}
+.btn-edit{border-color:var(--gold);color:var(--gold2);background:rgba(200,146,42,.08)}
+.btn-del{border-color:var(--crimson);color:var(--crimson);background:rgba(139,26,26,.08);flex:0;padding:8px 14px}
+
+/* ══ Client Card ════════════════════════════════════════ */
+.client-head{display:flex;flex-direction:row-reverse;align-items:center;gap:10px;margin-bottom:10px}
+.avatar{
+  width:46px;height:46px;border-radius:50%;
+  background:var(--ink);border:2px solid var(--gold);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Amiri',serif;font-size:20px;font-weight:700;
+  color:var(--gold3);flex-shrink:0;
+}
+.client-name{font-family:'Amiri',serif;font-weight:700;font-size:16px;text-align:right;color:var(--ink)}
+.client-date{color:var(--textMuted);font-size:11px;text-align:right;margin-top:2px;font-family:'Scheherazade New',serif}
+.client-contacts{
+  background:var(--parch3);border-radius:8px;border:1px solid var(--border);
+  padding:8px 12px;margin-bottom:10px;
+}
+.contact-line{color:var(--textMid);font-size:13px;padding:2px 0;text-align:right;font-family:'Scheherazade New',serif}
+
+/* ══ Toolbar ════════════════════════════════════════════ */
+.toolbar{
+  display:flex;flex-direction:row-reverse;gap:8px;
+  padding:10px 14px;
+  background:var(--ink);
+  border-bottom:1px solid var(--border);
+  position:sticky;top:0;z-index:10;
+}
+.search-input{
+  flex:1;background:rgba(245,237,214,.1);
+  border:1px solid var(--border2);border-radius:8px;
+  padding:10px 14px;color:var(--parchment);
+  font-size:14px;font-family:'Scheherazade New',serif;
+  outline:none;text-align:right;
+}
+.search-input:focus{border-color:var(--gold3)}
+.search-input::placeholder{color:var(--textMuted)}
+.btn-add{
+  background:var(--gold);color:var(--ink);border:none;
+  border-radius:8px;padding:10px 14px;
+  font-size:13px;font-weight:700;cursor:pointer;
+  font-family:'Scheherazade New',serif;white-space:nowrap;
+  box-shadow:0 2px 8px rgba(200,146,42,.35);
+}
+.btn-add:active{background:var(--gold2);transform:scale(.97)}
+
+select.search-input option{background:var(--ink);color:var(--parchment)}
+
+/* ══ Empty State ════════════════════════════════════════ */
+.empty{padding:50px 20px;text-align:center}
+.empty-icon{font-size:50px;margin-bottom:12px;opacity:.5}
+.empty-text{color:var(--textMuted);font-size:15px;line-height:1.7;font-family:'Scheherazade New',serif}
+
+/* ══ Modal ══════════════════════════════════════════════ */
+.modal-overlay{
+  display:none;position:fixed;inset:0;z-index:200;
+  background:rgba(28,15,0,.75);align-items:flex-end;
+  backdrop-filter:blur(3px);
+}
+.modal-overlay.open{display:flex}
+.modal-box{
+  background:var(--parchment);
+  background-image:
+    repeating-linear-gradient(60deg,transparent,transparent 20px,rgba(200,146,42,.04) 20px,rgba(200,146,42,.04) 21px),
+    repeating-linear-gradient(-60deg,transparent,transparent 20px,rgba(200,146,42,.04) 20px,rgba(200,146,42,.04) 21px);
+  width:100%;
+  border-radius:20px 20px 0 0;
+  border-top:2px solid var(--border2);
+  padding:22px 18px calc(22px + var(--sb));
+  max-height:92dvh;overflow-y:auto;
+  animation:slideUp .3s cubic-bezier(.4,0,.2,1);
+}
+.modal-box::before{
+  content:'';position:absolute;top:10px;left:50%;transform:translateX(-50%);
+  width:40px;height:4px;background:var(--border2);border-radius:2px;
+}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal-box::-webkit-scrollbar{display:none}
+.modal-header{
+  display:flex;flex-direction:row-reverse;justify-content:space-between;
+  align-items:center;margin-bottom:16px;
+}
+.modal-title{font-family:'Amiri',serif;font-size:20px;font-weight:700;color:var(--ink)}
+.modal-close{
+  background:var(--parch3);border:1px solid var(--border);
+  color:var(--textMid);width:30px;height:30px;border-radius:50%;
+  font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;
+}
+
+/* ══ Form Fields ════════════════════════════════════════ */
+.field{margin-bottom:13px}
+.field-label{
+  color:var(--textMid);font-size:13px;margin-bottom:5px;
+  display:block;text-align:right;font-family:'Scheherazade New',serif;
+}
+.field-input{
+  width:100%;background:var(--parch2);
+  border:1px solid var(--border);border-radius:8px;
+  padding:11px 13px;color:var(--ink);
+  font-size:15px;font-family:'Scheherazade New',serif;
+  outline:none;text-align:right;
+  transition:border-color .2s;
+}
+.field-input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(200,146,42,.12)}
+.row-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+.profit-preview{
+  border-radius:10px;padding:12px 16px;
+  display:flex;flex-direction:row-reverse;
+  justify-content:space-between;align-items:center;
+  margin-bottom:14px;border:1px solid;
+  font-family:'Scheherazade New',serif;
+}
+.profit-preview-label{font-size:13px;color:var(--textMid)}
+.profit-preview-val{font-family:'Lateef',serif;font-size:22px;font-weight:700}
+
+.form-actions{display:flex;flex-direction:row-reverse;gap:10px}
+.btn-save{
+  flex:1;background:var(--ink);color:var(--gold3);border:1px solid var(--gold);
+  border-radius:8px;padding:13px;font-size:15px;font-weight:700;
+  cursor:pointer;font-family:'Amiri',serif;
+  box-shadow:0 2px 10px var(--shadow);
+  transition:all .15s;
+}
+.btn-save:active{background:var(--ink2);transform:scale(.98)}
+.btn-cancel{
+  background:var(--parch3);color:var(--textMid);
+  border:1px solid var(--border);border-radius:8px;
+  padding:13px 18px;font-size:14px;font-weight:700;
+  cursor:pointer;font-family:'Scheherazade New',serif;
+}
+
+/* ══ PIN Settings in App ════════════════════════════════ */
+.settings-section{
+  background:var(--parch2);border:1px solid var(--border);
+  border-radius:var(--radius);padding:16px;margin-bottom:12px;
+  position:relative;overflow:hidden;
+}
+.settings-section::before{
+  content:'';position:absolute;top:0;right:0;
+  width:4px;height:100%;
+  background:linear-gradient(180deg,var(--gold),var(--gold2));
+  border-radius:0 var(--radius) var(--radius) 0;
+}
+.setting-row{
+  display:flex;flex-direction:row-reverse;
+  align-items:center;justify-content:space-between;
+  padding:10px 0;border-bottom:1px solid var(--border);
+}
+.setting-row:last-child{border-bottom:none;padding-bottom:0}
+.setting-label{font-family:'Scheherazade New',serif;font-size:14px;color:var(--ink)}
+.setting-sub{font-size:11px;color:var(--textMuted);margin-top:2px;font-family:'Scheherazade New',serif}
+</style>
+</head>
+<body>
+<div class="geo-bg"></div>
+
+<!-- ══════════════ PIN SCREEN ══════════════ -->
+<div id="pin-screen">
+  <div class="pin-ornament">☽</div>
+  <div class="pin-title">ديوان</div>
+  <div class="pin-subtitle">إدارة الأعمال والعملاء</div>
+
+  <div class="pin-divider">
+    <div class="pin-divider-line"></div>
+    <div class="pin-divider-diamond"></div>
+    <div class="pin-divider-line rev"></div>
+  </div>
+
+  <div class="pin-dots" id="pin-dots">
+    <div class="pin-dot" id="d0"></div>
+    <div class="pin-dot" id="d1"></div>
+    <div class="pin-dot" id="d2"></div>
+    <div class="pin-dot" id="d3"></div>
+  </div>
+
+  <div class="pin-grid" id="pin-grid">
+    <div class="pin-key" onclick="pinKey('1')"><span class="k-num">١</span><span class="k-letters">—</span></div>
+    <div class="pin-key" onclick="pinKey('2')"><span class="k-num">٢</span><span class="k-letters">ABC</span></div>
+    <div class="pin-key" onclick="pinKey('3')"><span class="k-num">٣</span><span class="k-letters">DEF</span></div>
+    <div class="pin-key" onclick="pinKey('4')"><span class="k-num">٤</span><span class="k-letters">GHI</span></div>
+    <div class="pin-key" onclick="pinKey('5')"><span class="k-num">٥</span><span class="k-letters">JKL</span></div>
+    <div class="pin-key" onclick="pinKey('6')"><span class="k-num">٦</span><span class="k-letters">MNO</span></div>
+    <div class="pin-key" onclick="pinKey('7')"><span class="k-num">٧</span><span class="k-letters">PQRS</span></div>
+    <div class="pin-key" onclick="pinKey('8')"><span class="k-num">٨</span><span class="k-letters">TUV</span></div>
+    <div class="pin-key" onclick="pinKey('9')"><span class="k-num">٩</span><span class="k-letters">WXYZ</span></div>
+    <div class="pin-key pin-empty"></div>
+    <div class="pin-key" onclick="pinKey('0')"><span class="k-num">٠</span></div>
+    <div class="pin-key pin-del" onclick="pinDel()"><span class="k-num">⌫</span></div>
+  </div>
+
+  <div class="pin-msg" id="pin-msg">
+    <span id="pin-msg-text">أدخل رمز المرور للدخول</span><br>
+    <a onclick="pinReset()">نسيت الرمز؟ (مسح البيانات)</a>
+  </div>
+</div>
+
+<!-- ══════════════ APP ══════════════ -->
+<div id="app" style="display:none">
+  <!-- Top Bar -->
+  <div id="topbar">
+    <div class="top-title">✦ ديوان ✦</div>
+    <button class="top-lock" onclick="lockApp()" title="قفل التطبيق">🔒</button>
+  </div>
+
+  <div id="screen">
+    <!-- DASHBOARD -->
+    <div id="page-dashboard" class="page active">
+      <div class="page-header">
+        <div class="page-title">لوحة المتابعة</div>
+        <div class="page-sub" id="dash-date"></div>
+      </div>
+      <div class="stats-grid" id="stats-grid"></div>
+      <div class="ornament">
+        <div class="ornament-line rev"></div>
+        <div class="ornament-center">❧</div>
+        <div class="ornament-line"></div>
+      </div>
+      <div style="display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <span style="font-family:'Amiri',serif;font-size:16px;font-weight:700;color:var(--ink)">آخر المعاملات</span>
+        <button style="background:none;border:none;color:var(--gold2);font-size:12px;cursor:pointer;font-family:'Scheherazade New',serif" onclick="goPage('transactions')">عرض الكل ←</button>
+      </div>
+      <div id="dash-recent"></div>
+    </div>
+
+    <!-- CLIENTS -->
+    <div id="page-clients" class="page">
+      <div class="toolbar">
+        <input id="client-search" class="search-input" type="text" placeholder="🔍 ابحث عن عميل..."/>
+        <button class="btn-add" onclick="openClientModal()">＋ إضافة</button>
+      </div>
+      <div style="padding:14px"><div id="clients-list"></div></div>
+    </div>
+
+    <!-- TRANSACTIONS -->
+    <div id="page-transactions" class="page">
+      <div class="toolbar">
+        <select id="tx-filter" class="search-input"></select>
+        <button class="btn-add" onclick="openTxModal()">＋ جديدة</button>
+      </div>
+      <div style="padding:14px"><div id="tx-list"></div></div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div id="page-settings" class="page">
+      <div class="page-header">
+        <div class="page-title">الإعدادات</div>
+        <div class="page-sub">تخصيص التطبيق وإدارة الأمان</div>
+      </div>
+
+      <div class="ornament"><div class="ornament-line rev"></div><div class="ornament-center">⚙</div><div class="ornament-line"></div></div>
+
+      <div class="settings-section">
+        <div style="font-family:'Amiri',serif;font-size:15px;font-weight:700;color:var(--ink);margin-bottom:10px;text-align:right">🔐 رمز الدخول (PIN)</div>
+
+        <div class="setting-row">
+          <div style="text-align:right">
+            <div class="setting-label">الحالة</div>
+            <div class="setting-sub" id="pin-status-text">يتم التحقق...</div>
+          </div>
+          <span id="pin-status-badge" class="badge"></span>
+        </div>
+
+        <div class="setting-row">
+          <div style="text-align:right">
+            <div class="setting-label">تغيير رمز المرور</div>
+            <div class="setting-sub">تعيين رمز PIN جديد مكون من 4 أرقام</div>
+          </div>
+          <button class="btn-sm btn-edit" style="flex:0;white-space:nowrap;padding:8px 12px" onclick="openChangePinModal()">تغيير</button>
+        </div>
+
+        <div class="setting-row" id="remove-pin-row">
+          <div style="text-align:right">
+            <div class="setting-label">إزالة رمز المرور</div>
+            <div class="setting-sub">الدخول بدون PIN</div>
+          </div>
+          <button class="btn-sm btn-del" style="flex:0;white-space:nowrap;padding:8px 12px" onclick="removePin()">إزالة</button>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <div style="font-family:'Amiri',serif;font-size:15px;font-weight:700;color:var(--ink);margin-bottom:10px;text-align:right">📊 البيانات</div>
+        <div class="setting-row">
+          <div style="text-align:right">
+            <div class="setting-label">حذف جميع البيانات</div>
+            <div class="setting-sub">مسح العملاء والمعاملات نهائياً</div>
+          </div>
+          <button class="btn-sm btn-del" style="flex:0;white-space:nowrap;padding:8px 12px" onclick="clearAllData()">مسح</button>
+        </div>
+      </div>
+
+      <div style="text-align:center;padding:20px;color:var(--textMuted);font-size:12px;font-family:'Scheherazade New',serif">
+        ✦ ديوان — نسخة ١٫٠ ✦<br>نظام إدارة الأعمال العربي
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Nav -->
+  <nav id="nav">
+    <button class="nav-btn" onclick="goPage('settings')" data-page="settings">
+      <span class="nav-icon">⚙️</span>إعدادات
+    </button>
+    <button class="nav-btn" onclick="goPage('transactions')" data-page="transactions">
+      <span class="nav-icon">📜</span>المعاملات
+    </button>
+    <button class="nav-btn" onclick="goPage('clients')" data-page="clients">
+      <span class="nav-icon">👤</span>العملاء
+    </button>
+    <button class="nav-btn active" onclick="goPage('dashboard')" data-page="dashboard">
+      <span class="nav-icon">🏛️</span>الرئيسية
+    </button>
+  </nav>
+</div>
+
+<!-- CLIENT MODAL -->
+<div id="client-modal" class="modal-overlay" onclick="if(event.target===this)closeModal('client-modal')">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span class="modal-title" id="client-modal-title">إضافة عميل جديد</span>
+      <button class="modal-close" onclick="closeModal('client-modal')">✕</button>
+    </div>
+    <div class="ornament" style="margin:0 0 14px"><div class="ornament-line rev"></div><div class="ornament-center">✦</div><div class="ornament-line"></div></div>
+    <div class="field"><label class="field-label">الاسم الكامل *</label><input id="c-name" class="field-input" type="text" placeholder="مثال: أحمد بن علي"/></div>
+    <div class="field"><label class="field-label">رقم الهاتف</label><input id="c-phone" class="field-input" type="tel" placeholder="0661234567"/></div>
+    <div class="field"><label class="field-label">البريد الإلكتروني</label><input id="c-email" class="field-input" type="email" placeholder="example@email.com" autocapitalize="none"/></div>
+    <div class="form-actions">
+      <button class="btn-save" onclick="saveClient()">حفظ البيانات ✦</button>
+      <button class="btn-cancel" onclick="closeModal('client-modal')">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- TRANSACTION MODAL -->
+<div id="tx-modal" class="modal-overlay" onclick="if(event.target===this)closeModal('tx-modal')">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span class="modal-title" id="tx-modal-title">تسجيل معاملة جديدة</span>
+      <button class="modal-close" onclick="closeModal('tx-modal')">✕</button>
+    </div>
+    <div class="ornament" style="margin:0 0 14px"><div class="ornament-line rev"></div><div class="ornament-center">✦</div><div class="ornament-line"></div></div>
+    <div class="field"><label class="field-label">العميل *</label><select id="t-client" class="field-input"></select></div>
+    <div class="field"><label class="field-label">وصف الخدمة *</label><input id="t-desc" class="field-input" type="text" placeholder="مثال: تصميم موقع إلكتروني"/></div>
+    <div class="field"><label class="field-label">تاريخ المعاملة</label><input id="t-date" class="field-input" type="date"/></div>
+    <div class="row-2">
+      <div class="field"><label class="field-label">سعر التكلفة (دج)</label><input id="t-cost" class="field-input" type="number" placeholder="0" oninput="updateProfit()"/></div>
+      <div class="field"><label class="field-label">سعر البيع (دج) *</label><input id="t-sell" class="field-input" type="number" placeholder="0" oninput="updateProfit()"/></div>
+    </div>
+    <div class="profit-preview" id="profit-preview">
+      <span class="profit-preview-label">✧ الربح المحسوب تلقائياً</span>
+      <span class="profit-preview-val" id="profit-val">٠ دج</span>
+    </div>
+    <div class="form-actions">
+      <button class="btn-save" onclick="saveTx()">تسجيل المعاملة ✦</button>
+      <button class="btn-cancel" onclick="closeModal('tx-modal')">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- CHANGE PIN MODAL -->
+<div id="pin-modal" class="modal-overlay" onclick="if(event.target===this)closeModal('pin-modal')">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span class="modal-title" id="pin-modal-title">تعيين رمز جديد</span>
+      <button class="modal-close" onclick="closeModal('pin-modal')">✕</button>
+    </div>
+    <div class="ornament" style="margin:0 0 16px"><div class="ornament-line rev"></div><div class="ornament-center">🔐</div><div class="ornament-line"></div></div>
+    <div class="field"><label class="field-label">الرمز الجديد (4 أرقام)</label><input id="new-pin" class="field-input" type="password" inputmode="numeric" maxlength="4" placeholder="••••" style="letter-spacing:8px;text-align:center;font-size:22px"/></div>
+    <div class="field"><label class="field-label">تأكيد الرمز</label><input id="confirm-pin" class="field-input" type="password" inputmode="numeric" maxlength="4" placeholder="••••" style="letter-spacing:8px;text-align:center;font-size:22px"/></div>
+    <div class="form-actions">
+      <button class="btn-save" onclick="saveNewPin()">حفظ الرمز ✦</button>
+      <button class="btn-cancel" onclick="closeModal('pin-modal')">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════
+//  DATABASE
+// ══════════════════════════════════════════════════════════
+const DB={
+  get:k=>JSON.parse(localStorage.getItem(k)||'null'),
+  set:(k,v)=>localStorage.setItem(k,JSON.stringify(v)),
+  getClients:()=>JSON.parse(localStorage.getItem('dw_clients')||'[]'),
+  saveClients:d=>localStorage.setItem('dw_clients',JSON.stringify(d)),
+  getTx:()=>JSON.parse(localStorage.getItem('dw_tx')||'[]'),
+  saveTx:d=>localStorage.setItem('dw_tx',JSON.stringify(d)),
+};
+const uid=()=>Math.random().toString(36).slice(2,10);
+
+// بذر البيانات
+if(!DB.getClients().length){
+  DB.saveClients([
+    {id:'c1',name:'أحمد بن سالم',phone:'0661234567',email:'ahmed@example.com',createdAt:new Date().toISOString()},
+    {id:'c2',name:'فاطمة الزهراء',phone:'0779876543',email:'fatima@example.com',createdAt:new Date().toISOString()},
+    {id:'c3',name:'يوسف المنصوري',phone:'0555112233',email:'youssef@example.com',createdAt:new Date().toISOString()},
+  ]);
+  DB.saveTx([
+    {id:'t1',clientId:'c1',description:'تصميم موقع إلكتروني',costPrice:15000,sellingPrice:25000,date:'2024-01-15',createdAt:new Date().toISOString()},
+    {id:'t2',clientId:'c2',description:'تطوير تطبيق موبايل',costPrice:30000,sellingPrice:50000,date:'2024-02-20',createdAt:new Date().toISOString()},
+    {id:'t3',clientId:'c3',description:'استشارة تقنية',costPrice:5000,sellingPrice:8000,date:'2024-03-10',createdAt:new Date().toISOString()},
+  ]);
+}
+
+// ══════════════════════════════════════════════════════════
+//  HELPERS
+// ══════════════════════════════════════════════════════════
+const toAr=n=>String(Math.round(n||0)).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const fmt=n=>new Intl.NumberFormat('ar-DZ').format(n||0);
+const fmtD=d=>new Date(d).toLocaleDateString('ar-EG',{month:'long',day:'numeric',year:'numeric'});
+const today=()=>new Date().toISOString().split('T')[0];
+
+// ══════════════════════════════════════════════════════════
+//  PIN SYSTEM
+// ══════════════════════════════════════════════════════════
+let pinBuffer='';
+const STORED_PIN_KEY='dw_pin';
+
+function getStoredPin(){return DB.get(STORED_PIN_KEY)}
+function setStoredPin(p){DB.set(STORED_PIN_KEY,p)}
+function clearStoredPin(){localStorage.removeItem(STORED_PIN_KEY)}
+
+function initPinScreen(){
+  const hasPin=!!getStoredPin();
+  const msg=document.getElementById('pin-msg-text');
+  if(hasPin){
+    msg.textContent='أدخل رمز المرور للدخول';
+  } else {
+    msg.textContent='لا يوجد رمز مرور — اضغط ✓ للدخول المباشر';
+    // دخول مباشر بدون PIN
+    enterApp();
+    return;
+  }
+  pinBuffer='';
+  updateDots();
+}
+
+function pinKey(n){
+  if(pinBuffer.length>=4)return;
+  pinBuffer+=n;
+  updateDots();
+  if(pinBuffer.length===4) setTimeout(checkPin,120);
+}
+function pinDel(){
+  pinBuffer=pinBuffer.slice(0,-1);
+  updateDots();
+}
+function updateDots(){
+  for(let i=0;i<4;i++){
+    const d=document.getElementById('d'+i);
+    d.classList.toggle('filled',i<pinBuffer.length);
+    d.classList.remove('error');
+  }
+}
+function checkPin(){
+  const stored=getStoredPin();
+  if(!stored||pinBuffer===stored){
+    enterApp();
+  } else {
+    // خطأ
+    for(let i=0;i<4;i++) document.getElementById('d'+i).classList.add('error');
+    setTimeout(()=>{pinBuffer='';updateDots();},600);
+  }
+}
+function enterApp(){
+  document.getElementById('pin-screen').style.display='none';
+  document.getElementById('app').style.display='flex';
+  renderDashboard();
+  updateSettingsUI();
+}
+function lockApp(){
+  document.getElementById('app').style.display='none';
+  document.getElementById('pin-screen').style.display='flex';
+  pinBuffer='';
+  updateDots();
+  initPinScreen();
+}
+function pinReset(){
+  if(confirm('سيتم مسح جميع البيانات والرمز. هل أنت متأكد؟')){
+    localStorage.clear();
+    location.reload();
+  }
+}
+
+// ── تغيير PIN من الإعدادات ───────────────────────────────
+function openChangePinModal(){
+  document.getElementById('new-pin').value='';
+  document.getElementById('confirm-pin').value='';
+  document.getElementById('pin-modal-title').textContent=
+    getStoredPin()?'تغيير رمز المرور':'تعيين رمز مرور جديد';
+  document.getElementById('pin-modal').classList.add('open');
+  setTimeout(()=>document.getElementById('new-pin').focus(),300);
+}
+function saveNewPin(){
+  const np=document.getElementById('new-pin').value.trim();
+  const cp=document.getElementById('confirm-pin').value.trim();
+  if(!/^\d{4}$/.test(np)){alert('يجب أن يكون الرمز 4 أرقام');return;}
+  if(np!==cp){alert('الرمزان غير متطابقين');return;}
+  setStoredPin(np);
+  closeModal('pin-modal');
+  updateSettingsUI();
+  alert('✦ تم حفظ رمز المرور بنجاح');
+}
+function removePin(){
+  if(!confirm('إزالة رمز المرور؟ سيصبح التطبيق مفتوحاً بدون حماية.'))return;
+  clearStoredPin();
+  updateSettingsUI();
+  alert('تمت إزالة رمز المرور');
+}
+function updateSettingsUI(){
+  const has=!!getStoredPin();
+  const badge=document.getElementById('pin-status-badge');
+  const text=document.getElementById('pin-status-text');
+  const row=document.getElementById('remove-pin-row');
+  if(has){
+    badge.textContent='مفعّل ✓';
+    badge.style.cssText='background:rgba(0,120,60,.15);color:#006030;border-color:#006030';
+    text.textContent='التطبيق محمي برمز مرور';
+    row.style.display='flex';
+  } else {
+    badge.textContent='غير مفعّل';
+    badge.style.cssText='background:rgba(139,26,26,.1);color:var(--crimson);border-color:var(--crimson)';
+    text.textContent='لا يوجد رمز مرور حالياً';
+    row.style.display='none';
+  }
+}
+function clearAllData(){
+  if(!confirm('سيتم مسح جميع العملاء والمعاملات. هل تريد المتابعة؟'))return;
+  DB.saveClients([]);DB.saveTx([]);
+  renderDashboard();renderClients();renderTransactions();
+  alert('تم مسح البيانات');
+}
+
+// ══════════════════════════════════════════════════════════
+//  NAVIGATION
+// ══════════════════════════════════════════════════════════
+let curPage='dashboard';
+function goPage(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.page===name));
+  document.getElementById('page-'+name).classList.add('active');
+  document.getElementById('screen').scrollTop=0;
+  curPage=name;
+  if(name==='dashboard')renderDashboard();
+  if(name==='clients')renderClients();
+  if(name==='transactions')renderTransactions();
+  if(name==='settings')updateSettingsUI();
+}
+
+// ══════════════════════════════════════════════════════════
+//  DASHBOARD
+// ══════════════════════════════════════════════════════════
+function renderDashboard(){
+  const clients=DB.getClients();
+  const txs=DB.getTx();
+  document.getElementById('dash-date').textContent=
+    new Date().toLocaleDateString('ar-EG',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+  const totalSales=txs.reduce((s,t)=>s+t.sellingPrice,0);
+  const totalCost=txs.reduce((s,t)=>s+t.costPrice,0);
+  const totalProfit=totalSales-totalCost;
+  const margin=totalSales?((totalProfit/totalSales)*100).toFixed(1):'0.0';
+  document.getElementById('stats-grid').innerHTML=`
+    <div class="stat-card">
+      <span class="stat-icon">💰</span>
+      <div class="stat-val" style="color:var(--gold3)">${fmt(totalSales)}<span style="font-size:11px"> دج</span></div>
+      <div class="stat-label">إجمالي المبيعات</div>
+    </div>
+    <div class="stat-card">
+      <span class="stat-icon">📈</span>
+      <div class="stat-val" style="color:#5dbe8a">${fmt(totalProfit)}<span style="font-size:11px"> دج</span></div>
+      <div class="stat-label">إجمالي الأرباح</div>
+      <div class="stat-sub">هامش الربح: ${margin}٪</div>
+    </div>
+    <div class="stat-card">
+      <span class="stat-icon">🏷️</span>
+      <div class="stat-val" style="color:#d4924a">${fmt(totalCost)}<span style="font-size:11px"> دج</span></div>
+      <div class="stat-label">إجمالي التكاليف</div>
+    </div>
+    <div class="stat-card">
+      <span class="stat-icon">👥</span>
+      <div class="stat-val" style="color:var(--gold3)">${toAr(clients.length)}</div>
+      <div class="stat-label">عدد العملاء</div>
+      <div class="stat-sub">${toAr(txs.length)} معاملة مسجّلة</div>
+    </div>`;
+
+  const recent=[...txs].sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt)).slice(0,5);
+  document.getElementById('dash-recent').innerHTML=recent.length
+    ?recent.map(t=>{
+        const c=clients.find(x=>x.id===t.clientId);
+        const p=t.sellingPrice-t.costPrice;const ip=p>=0;
+        return`<div class="tx-card">
+          <div class="tx-top">
+            <div style="flex:1">
+              <div class="tx-desc">${t.description}</div>
+              <div class="tx-meta">${c?.name||'—'} · ${fmtD(t.date)}</div>
+            </div>
+            <span class="badge" style="background:${ip?'rgba(0,120,60,.1)':'rgba(139,26,26,.1)'};color:${ip?'#006030':'var(--crimson)'};border-color:${ip?'#006030':'var(--crimson)'};margin-right:10px">
+              ${ip?'+':''}${fmt(p)} دج
+            </span>
+          </div>
+          <div class="price-row">
+            <div class="price-col"><div class="price-col-label">البيع</div><div class="price-col-val" style="color:var(--gold2)">${fmt(t.sellingPrice)}</div></div>
+            <div class="price-col"><div class="price-col-label">التكلفة</div><div class="price-col-val" style="color:var(--textMid)">${fmt(t.costPrice)}</div></div>
+            <div class="price-col"><div class="price-col-label">الربح</div><div class="price-col-val" style="color:${ip?'#006030':'var(--crimson)'}">${fmt(p)}</div></div>
+          </div>
+        </div>`}).join('')
+    :`<div class="empty"><div class="empty-icon">📜</div><div class="empty-text">لا توجد معاملات مسجّلة بعد</div></div>`;
+}
+
+// ══════════════════════════════════════════════════════════
+//  CLIENTS
+// ══════════════════════════════════════════════════════════
+let cEditId=null;
+function renderClients(){
+  const q=(document.getElementById('client-search')?.value||'').trim();
+  const clients=DB.getClients().filter(c=>!q||c.name.includes(q)||c.phone.includes(q));
+  const txs=DB.getTx();
+  document.getElementById('clients-list').innerHTML=clients.length
+    ?clients.map(c=>{
+        const n=txs.filter(t=>t.clientId===c.id).length;
+        return`<div class="client-card">
+          <div class="client-head">
+            <div style="flex:1">
+              <div class="client-name">${c.name}</div>
+              <div class="client-date">منذ ${fmtD(c.createdAt)}</div>
+            </div>
+            <span class="badge" style="background:rgba(200,146,42,.12);color:var(--gold2);border-color:var(--border2)">${toAr(n)} معاملة</span>
+            <div class="avatar">${c.name.charAt(0)}</div>
+          </div>
+          <div class="client-contacts">
+            <div class="contact-line">📞 ${c.phone||'—'}</div>
+            <div class="contact-line">✉️ ${c.email||'—'}</div>
+          </div>
+          <div class="card-actions">
+            <button class="btn-sm btn-edit" onclick="openClientModal('${c.id}')">✏️ تعديل</button>
+            <button class="btn-sm btn-del" onclick="delClient('${c.id}')">🗑️</button>
+          </div>
+        </div>`}).join('')
+    :`<div class="empty"><div class="empty-icon">👤</div><div class="empty-text">لا يوجد عملاء مسجّلون<br>اضغط + إضافة للبدء</div></div>`;
+}
+document.getElementById('client-search').addEventListener('input',renderClients);
+
+function openClientModal(id=null){
+  cEditId=id;
+  const c=id?DB.getClients().find(x=>x.id===id):null;
+  document.getElementById('client-modal-title').textContent=id?'تعديل بيانات العميل':'إضافة عميل جديد';
+  document.getElementById('c-name').value=c?.name||'';
+  document.getElementById('c-phone').value=c?.phone||'';
+  document.getElementById('c-email').value=c?.email||'';
+  document.getElementById('client-modal').classList.add('open');
+  setTimeout(()=>document.getElementById('c-name').focus(),300);
+}
+function saveClient(){
+  const name=document.getElementById('c-name').value.trim();
+  if(!name){alert('الاسم مطلوب');return;}
+  let cs=DB.getClients();
+  if(cEditId) cs=cs.map(c=>c.id===cEditId?{...c,name,phone:document.getElementById('c-phone').value.trim(),email:document.getElementById('c-email').value.trim()}:c);
+  else cs.push({id:uid(),name,phone:document.getElementById('c-phone').value.trim(),email:document.getElementById('c-email').value.trim(),createdAt:new Date().toISOString()});
+  DB.saveClients(cs);closeModal('client-modal');renderClients();
+}
+function delClient(id){
+  if(!confirm('حذف هذا العميل نهائياً؟'))return;
+  DB.saveClients(DB.getClients().filter(c=>c.id!==id));
+  renderClients();renderDashboard();
+}
+
+// ══════════════════════════════════════════════════════════
+//  TRANSACTIONS
+// ══════════════════════════════════════════════════════════
+let tEditId=null;
+function renderTransactions(){
+  const clients=DB.getClients();
+  const fid=document.getElementById('tx-filter')?.value||'';
+  const f=document.getElementById('tx-filter');
+  if(f){const pv=f.value;f.innerHTML=`<option value="">جميع العملاء</option>`+clients.map(c=>`<option value="${c.id}" ${pv===c.id?'selected':''}>${c.name}</option>`).join('');if(pv)f.value=pv;}
+  const txs=DB.getTx().filter(t=>!fid||t.clientId===fid).sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+  document.getElementById('tx-list').innerHTML=txs.length
+    ?txs.map(t=>{
+        const c=clients.find(x=>x.id===t.clientId);
+        const p=t.sellingPrice-t.costPrice;const ip=p>=0;
+        return`<div class="tx-card">
+          <div class="tx-top">
+            <div style="flex:1">
+              <div class="tx-desc">${t.description}</div>
+              <div class="tx-meta">${c?.name||'—'} · ${fmtD(t.date)}</div>
+            </div>
+            <span class="badge" style="background:${ip?'rgba(0,120,60,.1)':'rgba(139,26,26,.1)'};color:${ip?'#006030':'var(--crimson)'};border-color:${ip?'#006030':'var(--crimson)'};margin-right:10px">
+              ${fmt(p)} دج
+            </span>
+          </div>
+          <div class="price-row">
+            <div class="price-col"><div class="price-col-label">البيع</div><div class="price-col-val" style="color:var(--gold2)">${fmt(t.sellingPrice)}</div></div>
+            <div class="price-col"><div class="price-col-label">التكلفة</div><div class="price-col-val" style="color:var(--textMid)">${fmt(t.costPrice)}</div></div>
+            <div class="price-col"><div class="price-col-label">الربح</div><div class="price-col-val" style="color:${ip?'#006030':'var(--crimson)'}">${fmt(p)}</div></div>
+          </div>
+          <div class="card-actions">
+            <button class="btn-sm btn-edit" onclick="openTxModal('${t.id}')">✏️ تعديل</button>
+            <button class="btn-sm btn-del" onclick="delTx('${t.id}')">🗑️</button>
+          </div>
+        </div>`}).join('')
+    :`<div class="empty"><div class="empty-icon">📜</div><div class="empty-text">لا توجد معاملات</div></div>`;
+}
+document.getElementById('tx-filter').addEventListener('change',renderTransactions);
+
+function openTxModal(id=null){
+  tEditId=id;const clients=DB.getClients();
+  const t=id?DB.getTx().find(x=>x.id===id):null;
+  document.getElementById('tx-modal-title').textContent=id?'تعديل المعاملة':'تسجيل معاملة جديدة';
+  document.getElementById('t-client').innerHTML=clients.map(c=>`<option value="${c.id}" ${t?.clientId===c.id?'selected':''}>${c.name}</option>`).join('');
+  document.getElementById('t-desc').value=t?.description||'';
+  document.getElementById('t-date').value=t?.date||today();
+  document.getElementById('t-cost').value=t?.costPrice||'';
+  document.getElementById('t-sell').value=t?.sellingPrice||'';
+  updateProfit();
+  document.getElementById('tx-modal').classList.add('open');
+}
+function updateProfit(){
+  const cost=parseFloat(document.getElementById('t-cost').value)||0;
+  const sell=parseFloat(document.getElementById('t-sell').value)||0;
+  const p=sell-cost;const ip=p>=0;
+  const prev=document.getElementById('profit-preview');
+  prev.style.background=ip?'rgba(0,120,60,.08)':'rgba(139,26,26,.08)';
+  prev.style.borderColor=ip?'rgba(0,120,60,.3)':'rgba(139,26,26,.3)';
+  const pv=document.getElementById('profit-val');
+  pv.style.color=ip?'#006030':'var(--crimson)';
+  pv.textContent=fmt(p)+' دج';
+}
+function saveTx(){
+  const clientId=document.getElementById('t-client').value;
+  const description=document.getElementById('t-desc').value.trim();
+  const sellingPrice=parseFloat(document.getElementById('t-sell').value)||0;
+  if(!clientId||!description||!sellingPrice){alert('يرجى ملء الحقول المطلوبة');return;}
+  const entry={clientId,description,date:document.getElementById('t-date').value,
+    costPrice:parseFloat(document.getElementById('t-cost').value)||0,sellingPrice};
+  let txs=DB.getTx();
+  if(tEditId) txs=txs.map(t=>t.id===tEditId?{...t,...entry}:t);
+  else txs.push({id:uid(),...entry,createdAt:new Date().toISOString()});
+  DB.saveTx(txs);closeModal('tx-modal');renderTransactions();
+  if(curPage==='dashboard')renderDashboard();
+}
+function delTx(id){
+  if(!confirm('حذف هذه المعاملة؟'))return;
+  DB.saveTx(DB.getTx().filter(t=>t.id!==id));
+  renderTransactions();renderDashboard();
+}
+
+// ══════════════════════════════════════════════════════════
+//  MODAL CLOSE
+// ══════════════════════════════════════════════════════════
+function closeModal(id){document.getElementById(id).classList.remove('open')}
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){closeModal('client-modal');closeModal('tx-modal');closeModal('pin-modal');}
+});
+
+// ══════════════════════════════════════════════════════════
+//  PWA Manifest & Service Worker
+// ══════════════════════════════════════════════════════════
+const manifest={
+  name:'ديوان — إدارة الأعمال',short_name:'ديوان',
+  description:'نظام عربي كلاسيكي لإدارة العملاء والمعاملات',
+  start_url:'.',display:'standalone',
+  background_color:'#1A0F00',theme_color:'#1A0F00',
+  orientation:'portrait',lang:'ar',dir:'rtl',
+  icons:[
+    {src:'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="%231A0F00"/><text x="50%" y="57%" font-size="110" text-anchor="middle" dominant-baseline="middle">☽</text></svg>',sizes:'192x192',type:'image/svg+xml'},
+  ]
+};
+const mb=new Blob([JSON.stringify(manifest)],{type:'application/json'});
+document.querySelector('link[rel="manifest"]')?.remove();
+const ml=document.createElement('link');ml.rel='manifest';ml.href=URL.createObjectURL(mb);document.head.appendChild(ml);
+
+if('serviceWorker' in navigator){
+  const sw=`const C='diwaan-v1';self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['.'])));self.skipWaiting()});self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))));self.clients.claim()});self.addEventListener('fetch',e=>{e.respondWith(fetch(e.request).catch(()=>caches.match(e.request)))});`;
+  navigator.serviceWorker.register(URL.createObjectURL(new Blob([sw],{type:'text/javascript'}))).catch(()=>{});
+}
+
+// ══════════════════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════════════════
+initPinScreen();
+</script>
+</body>
+</html>
